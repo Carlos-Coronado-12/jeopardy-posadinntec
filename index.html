@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JEOPARDY POSADINNTEC 🎄⚡</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <!-- Luces navideñas decorativas en el borde superior -->
+  <div class="holiday-lights" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <!-- Canvas para confeti en la celebración -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- ==================== PANTALLA 1: CONFIGURACIÓN ==================== -->
+  <section id="setup-screen" class="screen active">
+    <div class="setup-container">
+      <header class="setup-header">
+        <div class="badge-posada">🎄 EDICIÓN POSADA 2026 ⚡</div>
+        <h1 id="setup-title" class="game-logo">JEOPARDY POSADINNTEC</h1>
+        <p class="setup-subtitle">¡Daravisitantes vs Inttecompas! Ajusta el temporizador y que empiece el show.</p>
+      </header>
+
+      <div class="setup-card">
+        <div class="setup-row">
+          <div class="setup-group">
+            <label class="section-label">Equipos oficiales (6 vs 6):</label>
+          </div>
+
+          <div class="setup-group timer-setting">
+            <label class="section-label" for="timer-seconds-input">⏱️ Temporizador (seg):</label>
+            <input id="timer-seconds-input" type="number" min="10" max="90" value="25" class="input-number" />
+          </div>
+        </div>
+
+        <div id="setup-teams-list" class="setup-teams-grid"></div>
+
+        <div class="setup-actions">
+          <button type="button" id="btn-open-editor-setup" class="btn btn-secondary btn-lg">
+            ✏️ Editar Preguntas
+          </button>
+          <button type="button" id="btn-start-game" class="btn btn-gold btn-lg">
+            🚀 ¡Empezar Juego!
+          </button>
+        </div>
+      </div>
+
+      <p class="host-tip">
+        💡 Tip de anfitrión: Presiona <kbd>F</kbd> para pantalla completa, <kbd>Espacio</kbd> para iniciar/pausar
+        temporizador o revelar respuesta, y <kbd>M</kbd> para silenciar.
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== PANTALLA 2: TABLERO PRINCIPAL ==================== -->
+  <section id="game-screen" class="screen">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 id="board-title" class="topbar-logo">JEOPARDY POSADINNTEC</h1>
+        <span id="progress-pill" class="progress-pill">0 / 30</span>
+      </div>
+
+      <div class="topbar-controls">
+        <button type="button" id="btn-sound-toggle" class="btn btn-icon" title="Sonido (M)">🔊 Sonido</button>
+        <button type="button" id="btn-open-editor-board" class="btn btn-icon" title="Editar preguntas">✏️
+          Editor</button>
+        <button type="button" id="btn-final-jeopardy" class="btn btn-gold-outline" title="Ir a la Ronda Final">🏆 Ronda
+          Final</button>
+        <button type="button" id="btn-fullscreen" class="btn btn-icon" title="Pantalla completa (F)">⛶</button>
+        <button type="button" id="btn-reset-game" class="btn btn-icon btn-danger-soft"
+          title="Volver al inicio">🔄</button>
+      </div>
+    </header>
+
+    <main id="jeopardy-board" class="jeopardy-board" aria-label="Tablero de Jeopardy"></main>
+
+    <footer id="scoreboard" class="scoreboard" aria-label="Marcador de equipos"></footer>
+  </section>
+
+  <!-- ==================== MODAL: PREGUNTA / RETO ==================== -->
+  <div id="question-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card question-card">
+      <div class="question-header">
+        <div class="question-meta">
+          <span id="q-category-badge" class="category-badge">🎬 Cine y Música</span>
+          <span id="q-challenge-badge" class="challenge-badge hidden">🎭 RETO EN VIVO</span>
+        </div>
+        <div id="q-value-badge" class="value-badge">$300</div>
+      </div>
+
+      <!-- Barra de temporizador -->
+      <div class="timer-panel">
+        <div class="timer-bar-track">
+          <div id="timer-bar-fill" class="timer-bar-fill"></div>
+        </div>
+        <div class="timer-controls">
+          <span id="timer-display" class="timer-digits">25s</span>
+          <button type="button" id="btn-timer-toggle" class="btn btn-small btn-gold">▶ Iniciar</button>
+          <button type="button" id="btn-timer-reset" class="btn btn-small btn-secondary">↺</button>
+          <button type="button" id="btn-suspense-toggle" class="btn btn-small btn-secondary">🎵 Suspenso</button>
+        </div>
+      </div>
+
+      <!-- Texto de la pregunta -->
+      <div class="question-body">
+        <p id="q-text" class="question-text"></p>
+      </div>
+
+      <!-- Caja de respuesta -->
+      <div id="answer-box" class="answer-box hidden">
+        <div class="answer-label">RESPUESTA CORRECTA</div>
+        <p id="a-text" class="answer-text"></p>
+      </div>
+
+      <!-- Botón revelar respuesta -->
+      <div class="reveal-row">
+        <button type="button" id="btn-reveal-answer" class="btn btn-gold btn-lg">
+          👁️ Mostrar Respuesta <span class="key-hint">(Espacio)</span>
+        </button>
+      </div>
+
+      <!-- Panel para asignar puntos a equipos (permite rebotes) -->
+      <div class="scoring-section">
+        <div class="scoring-header">
+          <span>¿Quién acertó? (Si falla un equipo, otro puede robar):</span>
+          <button type="button" id="btn-close-no-points" class="btn btn-small btn-secondary">
+            Nadie / Cerrar casilla
+          </button>
+        </div>
+        <div id="modal-teams-scoring" class="modal-teams-scoring"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: RONDA FINAL (FINAL JEOPARDY) ==================== -->
+  <div id="final-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card final-card">
+      <div class="final-header">
+        <span class="badge-posada">🏆 RONDA FINAL — APUESTA SECRETA</span>
+        <button type="button" id="btn-close-final" class="btn btn-small btn-secondary">✕ Volver al tablero</button>
+      </div>
+
+      <!-- Paso 1: Categoría y Apuestas -->
+      <div id="final-step-wagers" class="final-step">
+        <p class="final-subtitle">Categoría de la Gran Final:</p>
+        <h2 id="final-category-display" class="final-category-title"></h2>
+        <p class="final-instruction">
+          Cada equipo decide en secreto cuántos puntos apuesta (mínimo $0, máximo su puntaje actual o $500 si tienen
+          menos).
+        </p>
+        <div id="final-wagers-grid" class="final-wagers-grid"></div>
+        <div class="final-actions">
+          <button type="button" id="btn-final-reveal-question" class="btn btn-gold btn-lg">
+            🔒 Confirmar apuestas y mostrar pregunta
+          </button>
+        </div>
+      </div>
+
+      <!-- Paso 2: Pregunta + Música 30s -->
+      <div id="final-step-question" class="final-step hidden">
+        <div class="timer-panel">
+          <div class="timer-bar-track">
+            <div id="final-timer-bar" class="timer-bar-fill"></div>
+          </div>
+          <div class="timer-controls">
+            <span id="final-timer-display" class="timer-digits">30s</span>
+            <button type="button" id="btn-final-timer-start" class="btn btn-small btn-gold">🎵 Iniciar 30s con
+              música</button>
+          </div>
+        </div>
+
+        <div class="question-body">
+          <p id="final-question-text" class="question-text"></p>
+        </div>
+
+        <div id="final-answer-box" class="answer-box hidden">
+          <div class="answer-label">RESPUESTA DE LA GRAN FINAL</div>
+          <p id="final-answer-text" class="answer-text"></p>
+        </div>
+
+        <div class="final-actions">
+          <button type="button" id="btn-final-reveal-answer" class="btn btn-gold btn-lg">
+            👁️ Revelar Respuesta Final
+          </button>
+        </div>
+
+        <div id="final-judging-area" class="hidden">
+          <p class="final-instruction">Marca qué equipos acertaron su respuesta final:</p>
+          <div id="final-judging-grid" class="final-wagers-grid"></div>
+          <div class="final-actions">
+            <button type="button" id="btn-final-show-winner" class="btn btn-gold btn-lg">
+              🎉 ¡Revelar Campeón!
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paso 3: Podio Ganador -->
+      <div id="final-step-podium" class="final-step hidden">
+        <h2 class="podium-title">🏆 ¡CAMPEONES DE POSADINNTEC! 🏆</h2>
+        <div id="podium-list" class="podium-list"></div>
+        <div class="final-actions">
+          <button type="button" id="btn-new-game-from-podium" class="btn btn-gold btn-lg">
+            🔄 Jugar otra partida
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EDITOR DE PREGUNTAS ==================== -->
+  <div id="editor-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card editor-card">
+      <div class="editor-header">
+        <h2>✏️ Editor de Preguntas y Categorías</h2>
+        <button type="button" id="btn-close-editor" class="btn btn-small btn-secondary">✕ Cerrar</button>
+      </div>
+
+      <div id="editor-tabs" class="editor-tabs"></div>
+
+      <div id="editor-body" class="editor-body"></div>
+
+      <div class="editor-footer">
+        <div class="editor-io-buttons">
+          <button type="button" id="btn-export-json" class="btn btn-small btn-secondary">⬇️ Exportar JSON</button>
+          <label class="btn btn-small btn-secondary file-label">
+            ⬆️ Importar JSON
+            <input id="input-import-json" type="file" accept=".json" hidden />
+          </label>
+          <button type="button" id="btn-restore-defaults" class="btn btn-small btn-danger-soft">↺ Restaurar
+            originales</button>
+        </div>
+        <button type="button" id="btn-save-editor" class="btn btn-gold">💾 Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="questions.js"></script>
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
