@@ -2,7 +2,7 @@
 // JEOPARDY POSADINNTEC — Motor del Juego, Editor y Final
 // =========================================================
 
-const STORAGE_KEY = "jeopardy_posadinntec_data_v6";
+const STORAGE_KEY = "jeopardy_posadinntec_data_v7";
 
 const TEAM_EMOJIS = ["☀️", "⚡", "🎅", "🦌", "🎄", "🌮", "🔥", "🦊", "🦁", "🚀", "🍺", "🎉"];
 const DEFAULT_TEAM_NAMES = [

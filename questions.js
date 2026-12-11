@@ -1,5 +1,4 @@
-// Banco de preguntas para JEOPARDY POSADINNTEC (5 categorías × 5 preguntas = 25 casillas)
-// Valores: $100, $200, $300, $400, $500
+// Banco de preguntas definitivo para JEOPARDY POSADINNTEC (6 categorías × 5 preguntas = 30 casillas)
 
 const DEFAULT_GAME_DATA = {
   title: "JEOPARDY POSADINNTEC",
@@ -13,8 +12,8 @@ const DEFAULT_GAME_DATA = {
       questions: [
         {
           value: 100,
-          question: "¿Qué película navideña trata de un niño llamado Kevin que se queda solo en casa mientras su familia viaja a París?",
-          answer: "Mi Pobre Angelito (Home Alone)"
+          question: "¿A qué ciudad viaja la familia en Mi Pobre Angelito 1?",
+          answer: "París"
         },
         {
           value: 200,
@@ -28,13 +27,13 @@ const DEFAULT_GAME_DATA = {
         },
         {
           value: 400,
-          question: "¿Qué cantante mexicano es conocido como 'El Sol' y tiene el disco navideño más famoso en español ('Navidades')?",
-          answer: "Luis Miguel"
+          question: "¿Quién canta la canción All I Want for Christmas Is You?",
+          answer: "Mariah Carey"
         },
         {
           value: 500,
-          question: "¿Qué película animada de Pixar ganó el Óscar y cuenta la historia de Miguel viajando a la Tierra de los Muertos?",
-          answer: "Coco (2017)"
+          question: "En Los Simpson, ¿cómo se llama el perro que adoptan en el primer episodio navideño de la serie?",
+          answer: "Ayudante de Santa"
         }
       ]
     },
@@ -51,23 +50,23 @@ const DEFAULT_GAME_DATA = {
         },
         {
           value: 200,
-          question: "¿Cuál es el planeta más grande de nuestro Sistema Solar?",
-          answer: "Júpiter"
+          question: "¿En qué deporte se utiliza el término home run (jonrón)?",
+          answer: "Baseball"
         },
         {
           value: 300,
-          question: "¿En qué ciudad de México se encuentra la famosa pirámide de Kukulkán (una de las 7 maravillas del mundo moderno)?",
-          answer: "Chichén Itzá (Yucatán)"
+          question: "¿Cuántos puntos vale un touchdown en el fútbol americano antes del punto extra?",
+          answer: "6 puntos"
         },
         {
           value: 400,
-          question: "¿Qué país ha ganado más Copas del Mundo de la FIFA en toda la historia?",
-          answer: "Brasil (5 títulos)"
+          question: "¿Qué piloto ostenta el récord histórico de más victorias en Grandes Premios de Fórmula 1?",
+          answer: "Lewis Hamilton (105 victorias)"
         },
         {
           value: 500,
-          question: "¿Cuál es el elemento químico cuyo símbolo en la tabla periódica es 'Au'?",
-          answer: "Oro (del latín Aurum)"
+          question: "¿Quién es el máximo ganador de títulos individuales de Grand Slam en la historia del tenis masculino?",
+          answer: "Novak Djokovic"
         }
       ]
     },
@@ -99,8 +98,8 @@ const DEFAULT_GAME_DATA = {
         },
         {
           value: 500,
-          question: "¿Cuál es el órgano más grande del cuerpo humano?",
-          answer: "La piel"
+          question: "¿Qué elemento químico tiene el símbolo W en la tabla periódica?",
+          answer: "Wolframio (o tungsteno)"
         }
       ]
     },
@@ -160,13 +159,13 @@ const DEFAULT_GAME_DATA = {
         },
         {
           value: 400,
-          question: "Según el Manual de Cortes y Medidas de Inttec, ¿cada cuántos metros se recomienda colocar un punto de apoyo (pata) en la estructura?",
-          answer: "Cada 2 metros"
+          question: "¿Aproximadamente cuántos años de vida útil tiene un panel solar moderno?",
+          answer: "25 a 30 años"
         },
         {
           value: 500,
-          question: "Según el Manual de Cortes y Medidas, menciona al menos 2 piezas o accesorios que se usan para armar y sujetar la estructura de los paneles.",
-          answer: "Ejemplos válidos: Mid Clamp, End Clamp, L-Foot, Climber, Tilt, Riel Connector o Barrenanclas."
+          question: "¿Cuál es el principal elemento químico semiconductor con el que se fabrican la mayoría de las celdas fotovoltaicas?",
+          answer: "Silicio"
         }
       ]
     },
@@ -179,22 +178,22 @@ const DEFAULT_GAME_DATA = {
         {
           value: 100,
           question: "¿Quién es la persona del equipo que SIEMPRE llega primero?",
-          answer: "Vale Daravisa"
+          answer: "Vale"
         },
         {
           value: 200,
-          question: "¿Cuál es la frase típica que más se escucha en la oficina o en el grupo de WhatsApp del trabajo?",
-          answer: "¡Personalízala en el Editor con su frase interna favorita!"
+          question: "¿De qué forma tenemos agregada a Vale todos en la oficina?",
+          answer: "Vale Daravisa"
         },
         {
           value: 300,
           question: "¿En qué año se fundó la empresa?",
-          answer: "¡Agrega aquí el dato real de Inttec desde el Editor!"
+          answer: "Rafa nos puede confirmar"
         },
         {
           value: 400,
-          question: "[EDITABLE] ¿Quién del equipo tiene la mejor excusa cuando llega tarde o siempre se le olvida algo en las instalaciones?",
-          answer: "¡Pon aquí el nombre (con puro cariño de posada) en el Editor!"
+          question: "¿Qué dos personas compraron burritos de 200 pesos sin darse cuenta?",
+          answer: "José Ángel y Diego"
         },
         {
           value: 500,
