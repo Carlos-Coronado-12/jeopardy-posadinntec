@@ -2,7 +2,7 @@
 // JEOPARDY POSADINNTEC — Motor del Juego, Editor y Final
 // =========================================================
 
-const STORAGE_KEY = "jeopardy_posadinntec_data_v7";
+const STORAGE_KEY = "jeopardy_posadinntec_data_v9";
 
 const TEAM_EMOJIS = ["☀️", "⚡", "🎅", "🦌", "🎄", "🌮", "🔥", "🦊", "🦁", "🚀", "🍺", "🎉"];
 const DEFAULT_TEAM_NAMES = [
@@ -303,6 +303,10 @@ function toggleMuteUI() {
   const muted = soundFX.toggleMute();
   const btn = document.getElementById("btn-sound-toggle");
   btn.textContent = muted ? "🔇 Silencio" : "🔊 Sonido";
+  if (muted && state.timer.suspensePlaying) {
+    state.timer.suspensePlaying = false;
+    updateTimerUI();
+  }
 }
 
 function toggleFullscreen() {
@@ -361,7 +365,7 @@ function renderModalScoringButtons() {
     card.innerHTML = `
       <div class="score-action-title">${escapeHtml(team.emoji)} ${escapeHtml(team.name)}</div>
       <div class="score-action-buttons">
-        <button type="button" class="btn btn-correct">✅ +$${val}</button>
+        <button type="button" class="btn btn-correct" ${alreadyFailed ? "disabled" : ""}>✅ +$${val}</button>
         <button type="button" class="btn btn-wrong" ${alreadyFailed ? "disabled" : ""}>❌ -$${penalty}</button>
       </div>
     `;
@@ -487,7 +491,7 @@ function bindQuestionModalEvents() {
     if (state.timer.suspensePlaying) {
       soundFX.stopSuspenseMusic();
       state.timer.suspensePlaying = false;
-    } else {
+    } else if (!soundFX.muted) {
       soundFX.startSuspenseMusic();
       state.timer.suspensePlaying = true;
     }
@@ -552,9 +556,15 @@ function renderFinalWagers() {
 
     input.addEventListener("input", () => {
       const cleaned = input.value.replace(/[^0-9]/g, "");
+      if (cleaned === "") {
+        input.value = "";
+        state.final.wagers[idx] = 0;
+        return;
+      }
       let num = parseInt(cleaned, 10);
       if (isNaN(num)) num = 0;
       if (num > maxWager) num = maxWager;
+      input.value = String(num);
       state.final.wagers[idx] = num;
     });
 
@@ -638,6 +648,12 @@ function renderFinalJudging() {
 }
 
 function showFinalPodium() {
+  const allJudged = state.teams.every((_, idx) => state.final.results[idx] !== null);
+  if (!allJudged) {
+    alert("Marca si cada equipo acertó o falló antes de revelar al campeón.");
+    return;
+  }
+
   // Aplicar apuestas
   state.teams.forEach((team, idx) => {
     const wager = state.final.wagers[idx] || 0;
@@ -654,14 +670,22 @@ function showFinalPodium() {
   const podium = document.getElementById("podium-list");
   const medals = ["🥇", "🥈", "🥉", "🏅", "🏅", "🏅"];
   const topScore = sorted[0]?.score ?? 0;
+  const winnersCount = sorted.filter((t) => t.score === topScore).length;
+
+  const podiumTitle = document.querySelector(".podium-title");
+  if (podiumTitle) {
+    podiumTitle.textContent =
+      winnersCount > 1 ? "🤝 ¡EMPATE EN PRIMER LUGAR! 🏆" : "🏆 ¡CAMPEONES DE POSADINNTEC! 🏆";
+  }
 
   podium.innerHTML = "";
   sorted.forEach((team, rank) => {
     const isWinner = team.score === topScore;
+    const medal = isWinner ? "🥇" : medals[rank] || "🎉";
     const row = document.createElement("div");
     row.className = `podium-row${isWinner ? " winner" : ""}`;
     row.innerHTML = `
-      <span>${medals[rank] || "🎉"} ${escapeHtml(team.emoji)} ${escapeHtml(team.name)}</span>
+      <span>${medal} ${escapeHtml(team.emoji)} ${escapeHtml(team.name)}</span>
       <span>${formatMoney(team.score)}</span>
     `;
     podium.appendChild(row);
@@ -850,8 +874,9 @@ function bindEditorEvents() {
     reader.onload = () => {
       try {
         const parsed = JSON.parse(reader.result);
-        if (parsed && Array.isArray(parsed.categories) && parsed.finalJeopardy) {
+        if (parsed && Array.isArray(parsed.categories) && parsed.categories.length > 0 && parsed.finalJeopardy) {
           state.editor.draft = parsed;
+          state.editor.activeTab = 0;
           renderEditor();
           alert("¡Preguntas importadas! Dale clic a 'Guardar cambios' para aplicarlas.");
         } else {
@@ -881,6 +906,9 @@ function bindKeyboardShortcuts() {
       if (answerHidden) {
         revealQuestionAnswer();
       }
+    } else if (e.key.toLowerCase() === "t" && qModalOpen) {
+      e.preventDefault();
+      toggleQuestionTimer();
     } else if (e.key === "Escape") {
       if (editorOpen) {
         document.getElementById("editor-modal").classList.add("hidden");

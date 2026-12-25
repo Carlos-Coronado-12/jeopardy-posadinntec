@@ -1,4 +1,4 @@
-// Banco de preguntas definitivo para JEOPARDY POSADINNTEC (6 categorías × 5 preguntas = 30 casillas)
+// Banco de preguntas definitivo para JEOPARDY POSADINNTEC (5 categorías × 5 preguntas = 25 casillas)
 
 const DEFAULT_GAME_DATA = {
   title: "JEOPARDY POSADINNTEC",
@@ -38,35 +38,35 @@ const DEFAULT_GAME_DATA = {
       ]
     },
     {
-      id: "deportes",
-      name: "Deportes",
-      icon: "⚽",
+      id: "geografia",
+      name: "Geografía",
+      icon: "🗺️",
       isChallenge: false,
       questions: [
         {
           value: 100,
-          question: "¿Cuántos jugadores titulares de un mismo equipo hay en la cancha al iniciar un partido de fútbol?",
-          answer: "11 jugadores"
+          question: "¿Cuál es el país más grande del mundo en superficie territorial?",
+          answer: "Rusia"
         },
         {
           value: 200,
-          question: "¿En qué deporte se utiliza el término home run (jonrón)?",
-          answer: "Baseball"
+          question: "¿Cuál es la capital de Japón?",
+          answer: "Tokio"
         },
         {
           value: 300,
-          question: "¿Cuántos puntos vale un touchdown en el fútbol americano antes del punto extra?",
-          answer: "6 puntos"
+          question: "¿Cuál es el estado más grande de México en territorio?",
+          answer: "Chihuahua"
         },
         {
           value: 400,
-          question: "¿Qué piloto ostenta el récord histórico de más victorias en Grandes Premios de Fórmula 1?",
-          answer: "Lewis Hamilton (105 victorias)"
+          question: "¿Cuál es la cordillera de montañas más larga del mundo?",
+          answer: "La Cordillera de los Andes"
         },
         {
           value: 500,
-          question: "¿Quién es el máximo ganador de títulos individuales de Grand Slam en la historia del tenis masculino?",
-          answer: "Novak Djokovic"
+          question: "¿Cuál es la capital de Australia?",
+          answer: "Canberra"
         }
       ]
     },
@@ -131,74 +131,41 @@ const DEFAULT_GAME_DATA = {
         },
         {
           value: 500,
-          question: "Di el nombre de al menos 10 trabajadores de Inttec.",
-          answer: "Si los dice, se queda con los puntos."
+          question: "Di el nombre completo de al menos 5 familiares que no están aquí hoy.",
+          answer: "Si dice los 5 nombres completos correctamente, se lleva los $500."
         }
       ]
     },
     {
-      id: "paneles-solares",
-      name: "Paneles Solares",
-      icon: "☀️",
+      id: "familia",
+      name: "Familia",
+      icon: "👨‍👩‍👧‍👦",
       isChallenge: false,
       questions: [
         {
           value: 100,
-          question: "¿Qué tipo de corriente eléctrica generan directamente los paneles solares antes de pasar por el inversor?",
-          answer: "Corriente Directa (CD / DC)"
+          question: "¿Cómo se llama el lugar donde se reclaman las maletas en el aeropuerto?",
+          answer: "Bagash Cleim"
         },
         {
           value: 200,
-          question: "¿Cuál es el equipo encargado de convertir la corriente directa de los paneles en corriente alterna para usarla en casa o negocio?",
-          answer: "El inversor (o microinversor)"
+          question: "¿A dónde mandan siempre a Fua en los aeropuertos?",
+          answer: "AL CUARTITO"
         },
         {
           value: 300,
-          question: "En México (hemisferio norte), ¿hacia qué punto cardinal se recomienda orientar los paneles solares para captar la mayor energía durante el año?",
-          answer: "Hacia el Sur"
+          question: "¿Cuál era el pretexto que dio Luisito para no decirle a Tiky qué película iba a ver con su nina?",
+          answer: "Unaaaaa de navidaaaad"
         },
         {
           value: 400,
-          question: "¿Aproximadamente cuántos años de vida útil tiene un panel solar moderno?",
-          answer: "25 a 30 años"
+          question: "¿Qué es lo que Otty ama más en este mundo?",
+          answer: "Piecitos o su masaje tailandés"
         },
         {
           value: 500,
-          question: "¿Cuál es el principal elemento químico semiconductor con el que se fabrican la mayoría de las celdas fotovoltaicas?",
-          answer: "Silicio"
-        }
-      ]
-    },
-    {
-      id: "la-empresa",
-      name: "Vida en Inttec",
-      icon: "🏢",
-      isChallenge: false,
-      questions: [
-        {
-          value: 100,
-          question: "¿Quién es la persona del equipo que SIEMPRE llega primero?",
-          answer: "Vale"
-        },
-        {
-          value: 200,
-          question: "¿De qué forma tenemos agregada a Vale todos en la oficina?",
-          answer: "Vale Daravisa"
-        },
-        {
-          value: 300,
-          question: "¿En qué año se fundó la empresa?",
-          answer: "Rafa nos puede confirmar"
-        },
-        {
-          value: 400,
-          question: "¿Qué dos personas compraron burritos de 200 pesos sin darse cuenta?",
-          answer: "José Ángel y Diego"
-        },
-        {
-          value: 500,
-          question: "Menciona 3 compañeros presentes hoy y su comida o bebida favorita.",
-          answer: "Verificación en vivo con los compañeros presentes."
+          question: "En el viaje de Nueva York, cuando vieron que no traían ropa adecuada para el clima, ¿a qué tienda tuvo que llegar la familia a comprar ropa de invierno?",
+          answer: "H&M"
         }
       ]
     }
