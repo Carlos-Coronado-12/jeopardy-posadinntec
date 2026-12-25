@@ -6,8 +6,8 @@ const STORAGE_KEY = "jeopardy_posadinntec_data_v9";
 
 const TEAM_EMOJIS = ["☀️", "⚡", "🎅", "🦌", "🎄", "🌮", "🔥", "🦊", "🦁", "🚀", "🍺", "🎉"];
 const DEFAULT_TEAM_NAMES = [
-  "Daravisitantes",
-  "Inttecompas"
+  "Equipo 1",
+  "Equipo 2"
 ];
 
 // Estado global
