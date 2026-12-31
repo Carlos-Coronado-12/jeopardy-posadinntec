@@ -191,28 +191,15 @@
       <div class="final-header">
         <span class="badge-edition">
           <svg class="ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-          RONDA FINAL — APUESTA SECRETA
+          RONDA FINAL — VALOR $500
         </span>
         <button type="button" id="btn-close-final" class="btn btn-small btn-secondary">Volver al tablero</button>
       </div>
 
-      <!-- Paso 1: Categoría y Apuestas -->
-      <div id="final-step-wagers" class="final-step">
-        <p class="final-subtitle">Categoría de la Gran Final</p>
+      <!-- Paso 1: Pregunta Final ($500) + Música 30s -->
+      <div id="final-step-question" class="final-step">
         <h2 id="final-category-display" class="final-category-title"></h2>
-        <p class="final-instruction">
-          Cada equipo decide en secreto cuántos puntos apuesta (mínimo $0, máximo su puntaje actual o $500 si tienen menos).
-        </p>
-        <div id="final-wagers-grid" class="final-wagers-grid"></div>
-        <div class="final-actions">
-          <button type="button" id="btn-final-reveal-question" class="btn btn-primary btn-lg">
-            Confirmar apuestas y mostrar pregunta
-          </button>
-        </div>
-      </div>
 
-      <!-- Paso 2: Pregunta + Música 30s -->
-      <div id="final-step-question" class="final-step hidden">
         <div class="timer-panel">
           <div class="timer-bar-track">
             <div id="final-timer-bar" class="timer-bar-fill"></div>
@@ -243,7 +230,7 @@
         </div>
 
         <div id="final-judging-area" class="hidden">
-          <p class="final-instruction">Marca qué equipos acertaron su respuesta final:</p>
+          <p class="final-instruction">Marca qué equipos acertaron la pregunta final (+$500):</p>
           <div id="final-judging-grid" class="final-wagers-grid"></div>
           <div class="final-actions">
             <button type="button" id="btn-final-show-winner" class="btn btn-primary btn-lg">
@@ -253,7 +240,7 @@
         </div>
       </div>
 
-      <!-- Paso 3: Podio Ganador -->
+      <!-- Paso 2: Podio Ganador -->
       <div id="final-step-podium" class="final-step hidden">
         <h2 class="podium-title">¡CAMPEONES DE JEOPARDY!</h2>
         <div id="podium-list" class="podium-list"></div>

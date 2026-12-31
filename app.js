@@ -53,10 +53,11 @@ const state = {
     suspensePlaying: false
   },
   final: {
-    wagers: [], // number[]
+    value: 500,
     results: [], // ('correct' | 'wrong' | null)[]
     timerInterval: null,
-    remaining: 30
+    remaining: 30,
+    podiumShown: false
   },
   editor: {
     draft: null,
@@ -126,6 +127,9 @@ function markQuestionSeen(bankId) {
 
 function rotateGameFromBank(showFeedback = false) {
   if (typeof buildRotatedGameData !== "function") return;
+  if (state.currentQuestion || !document.getElementById("question-modal")?.classList.contains("hidden")) {
+    closeQuestionModal(false);
+  }
   let seen = loadSeenQuestions();
   const stats = typeof getBankStats === "function" ? getBankStats() : { total: 165 };
   if (seen.size >= stats.total - 5) {
@@ -399,10 +403,15 @@ function bindBoardEvents() {
 
   document.getElementById("btn-reset-game").addEventListener("click", () => {
     if (confirm("¿Volver a la pantalla de configuración? Se reiniciará el marcador actual.")) {
+      closeQuestionModal(false);
+      stopFinalTimer();
       soundFX.stopSuspenseMusic();
       stopConfetti();
+      setPauseState(false);
+      document.getElementById("final-modal")?.classList.add("hidden");
       document.getElementById("game-screen").classList.remove("active");
       document.getElementById("setup-screen").classList.add("active");
+      syncMc();
     }
   });
 }
@@ -626,8 +635,11 @@ function bindQuestionModalEvents() {
   });
 }
 
-// ==================== RONDA FINAL (FINAL JEOPARDY) ====================
+// ==================== RONDA FINAL (VALOR FIJO $500) ====================
 function openFinalJeopardy() {
+  if (state.currentQuestion) {
+    closeQuestionModal(false);
+  }
   soundFX.stopSuspenseMusic();
   stopFinalTimer();
 
@@ -636,63 +648,19 @@ function openFinalJeopardy() {
   document.getElementById("final-question-text").textContent = fj.question;
   document.getElementById("final-answer-text").textContent = fj.answer;
 
-  state.final.wagers = state.teams.map(() => 0);
   state.final.results = state.teams.map(() => null);
+  state.final.podiumShown = false;
+  state.final.remaining = 30;
+  updateFinalTimerUI();
 
-  document.getElementById("final-step-wagers").classList.remove("hidden");
-  document.getElementById("final-step-question").classList.add("hidden");
+  document.getElementById("final-step-question").classList.remove("hidden");
   document.getElementById("final-step-podium").classList.add("hidden");
   document.getElementById("final-answer-box").classList.add("hidden");
   document.getElementById("final-judging-area").classList.add("hidden");
   document.getElementById("btn-final-reveal-answer").classList.remove("hidden");
 
-  renderFinalWagers();
   document.getElementById("final-modal").classList.remove("hidden");
-  syncMc();
-}
-
-function renderFinalWagers() {
-  const grid = document.getElementById("final-wagers-grid");
-  grid.innerHTML = "";
-
-  state.teams.forEach((team, idx) => {
-    const maxWager = Math.max(team.score, 500);
-    const card = document.createElement("div");
-    card.className = "wager-card";
-    card.innerHTML = `
-      <div class="wager-card-top">
-        <span class="score-action-title">${renderIcon(team.icon, "star")} ${escapeHtml(team.name)}</span>
-        <span class="wager-max">Máx: $${maxWager}</span>
-      </div>
-      <div class="wager-input-row">
-        <input type="password" inputmode="numeric" class="wager-input" placeholder="Apuesta ($0 - $${maxWager})" />
-        <button type="button" class="btn btn-small btn-secondary btn-toggle-eye" title="Mostrar/Ocultar apuesta">${SVG_ICONS.eye}</button>
-      </div>
-    `;
-
-    const input = card.querySelector(".wager-input");
-    const eyeBtn = card.querySelector(".btn-toggle-eye");
-
-    input.addEventListener("input", () => {
-      const cleaned = input.value.replace(/[^0-9]/g, "");
-      if (cleaned === "") {
-        input.value = "";
-        state.final.wagers[idx] = 0;
-        return;
-      }
-      let num = parseInt(cleaned, 10);
-      if (isNaN(num)) num = 0;
-      if (num > maxWager) num = maxWager;
-      input.value = String(num);
-      state.final.wagers[idx] = num;
-    });
-
-    eyeBtn.addEventListener("click", () => {
-      input.type = input.type === "password" ? "text" : "password";
-    });
-
-    grid.appendChild(card);
-  });
+  soundFX.playSelect();
   syncMc();
 }
 
@@ -734,9 +702,9 @@ function updateFinalTimerUI() {
 function renderFinalJudging() {
   const grid = document.getElementById("final-judging-grid");
   grid.innerHTML = "";
+  const val = state.final.value;
 
   state.teams.forEach((team, idx) => {
-    const wager = state.final.wagers[idx] || 0;
     const res = state.final.results[idx];
 
     const card = document.createElement("div");
@@ -744,11 +712,11 @@ function renderFinalJudging() {
     card.innerHTML = `
       <div class="wager-card-top">
         <span class="score-action-title">${renderIcon(team.icon, "star")} ${escapeHtml(team.name)}</span>
-        <span class="wager-max">Apostó: $${wager}</span>
+        <span class="wager-max">Valor: $${val}</span>
       </div>
       <div class="score-action-buttons">
-        <button type="button" class="btn btn-correct" style="opacity:${res === "wrong" ? 0.35 : 1}">${SVG_ICONS.check} Acertó (+$${wager})</button>
-        <button type="button" class="btn btn-wrong" style="opacity:${res === "correct" ? 0.35 : 1}">${SVG_ICONS.x} Falló (-$${wager})</button>
+        <button type="button" class="btn btn-correct" style="opacity:${res === "wrong" ? 0.35 : 1}">${SVG_ICONS.check} Acertó (+$${val})</button>
+        <button type="button" class="btn btn-wrong" style="opacity:${res === "correct" ? 0.35 : 1}">${SVG_ICONS.x} Falló ($0)</button>
       </div>
     `;
 
@@ -770,18 +738,19 @@ function renderFinalJudging() {
 }
 
 function showFinalPodium() {
+  if (state.final.podiumShown) return;
+
   const allJudged = state.teams.every((_, idx) => state.final.results[idx] !== null);
   if (!allJudged) {
     alert("Marca si cada equipo acertó o falló antes de revelar al campeón.");
     return;
   }
 
+  state.final.podiumShown = true;
+  const val = state.final.value;
   state.teams.forEach((team, idx) => {
-    const wager = state.final.wagers[idx] || 0;
     if (state.final.results[idx] === "correct") {
-      team.score += wager;
-    } else if (state.final.results[idx] === "wrong") {
-      team.score -= wager;
+      team.score += val;
     }
   });
 
@@ -829,15 +798,6 @@ function bindFinalModalEvents() {
     soundFX.stopSuspenseMusic();
     stopConfetti();
     document.getElementById("final-modal").classList.add("hidden");
-    syncMc();
-  });
-
-  document.getElementById("btn-final-reveal-question").addEventListener("click", () => {
-    document.getElementById("final-step-wagers").classList.add("hidden");
-    document.getElementById("final-step-question").classList.remove("hidden");
-    state.final.remaining = 30;
-    updateFinalTimerUI();
-    soundFX.playSelect();
     syncMc();
   });
 
@@ -1201,9 +1161,8 @@ function buildMcSnapshot() {
     };
   }
 
-  let finalStep = "wagers";
+  let finalStep = "question";
   if (!document.getElementById("final-step-podium")?.classList.contains("hidden")) finalStep = "podium";
-  else if (!document.getElementById("final-step-question")?.classList.contains("hidden")) finalStep = "question";
 
   return {
     type: "SYNC",
@@ -1225,11 +1184,11 @@ function buildMcSnapshot() {
     final: {
       open: finalOpen,
       step: finalStep,
+      value: state.final.value,
       category: state.gameData.finalJeopardy.category,
       question: state.gameData.finalJeopardy.question,
       answer: state.gameData.finalJeopardy.answer,
       answerRevealed: !document.getElementById("final-answer-box")?.classList.contains("hidden"),
-      wagers: state.final.wagers,
       results: state.final.results,
       remaining: state.final.remaining
     }
