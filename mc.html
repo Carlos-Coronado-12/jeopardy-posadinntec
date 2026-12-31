@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Control MC — JEOPARDY</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -29,12 +29,18 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%;
+      overflow-x: hidden;
+    }
     body {
       font-family: "Nunito", system-ui, sans-serif;
       background: var(--snow);
       color: var(--eel);
-      min-height: 100vh;
-      padding-bottom: 84px;
+      min-height: 100dvh;
+    }
+    #mc-app {
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
     }
 
     .hidden { display: none !important; }
@@ -67,15 +73,15 @@
 
     /* Pantalla de conexión */
     .connect-screen {
-      min-height: 100vh;
+      min-height: 100dvh;
       display: flex; align-items: center; justify-content: center;
-      padding: 20px;
+      padding: calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
     }
     .connect-card {
       width: 100%; max-width: 400px;
       background: var(--white); border: 2px solid var(--swan);
       border-radius: 22px; box-shadow: 0 4px 0 var(--swan);
-      padding: 28px 24px; text-align: center;
+      padding: 28px 22px; text-align: center;
       display: flex; flex-direction: column; gap: 16px;
     }
     .connect-card h1 { font-size: 1.75rem; font-weight: 900; }
@@ -94,94 +100,114 @@
     .mc-topbar {
       position: sticky; top: 0; z-index: 90;
       background: var(--white); border-bottom: 2px solid var(--swan);
-      padding: 10px 14px;
+      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
-    .mc-brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 1rem; }
-    .live-dot { width: 10px; height: 10px; border-radius: 9999px; background: var(--green); }
+    .mc-brand {
+      display: flex; align-items: center; gap: 7px;
+      font-weight: 900; font-size: 0.96rem; min-width: 0; white-space: nowrap;
+    }
+    .live-dot { width: 10px; height: 10px; border-radius: 9999px; background: var(--green); flex-shrink: 0; }
     .live-dot.off { background: var(--cardinal); }
     .room-pill {
-      font-size: 0.74rem; font-weight: 800; padding: 2px 9px; border-radius: 9999px;
-      background: #ddf4ff; color: var(--basil);
+      font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 9999px;
+      background: #ddf4ff; color: var(--basil); white-space: nowrap;
     }
-    .top-quick { display: flex; gap: 6px; }
+    .top-quick { display: flex; gap: 6px; flex-shrink: 0; }
 
     .mc-body {
-      max-width: 560px; margin: 0 auto;
-      padding: 14px;
-      display: flex; flex-direction: column; gap: 14px;
+      max-width: 540px; margin: 0 auto;
+      padding: 16px;
+      display: flex; flex-direction: column; gap: 16px;
     }
 
     .card {
       background: var(--white); border: 2px solid var(--swan);
       border-radius: 18px; box-shadow: 0 3px 0 var(--swan);
-      padding: 16px; display: flex; flex-direction: column; gap: 12px;
+      padding: 16px; display: flex; flex-direction: column; gap: 14px;
+      width: 100%;
     }
     .card-title {
-      font-size: 0.8rem; font-weight: 900; text-transform: uppercase;
-      letter-spacing: 0.06em; color: var(--slug);
+      font-size: 0.76rem; font-weight: 900; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--slug);
       display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 6px;
     }
 
     /* Pregunta activa + Respuesta secreta */
     .active-q-card { border-color: var(--macaw); box-shadow: 0 4px 0 var(--basil); }
-    .q-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .q-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
     .cat-pill {
       background: #ddf4ff; color: var(--basil);
-      padding: 4px 12px; border-radius: 9999px; font-size: 0.8rem; font-weight: 800;
+      padding: 4px 12px; border-radius: 9999px; font-size: 0.78rem; font-weight: 800;
     }
-    .val-pill { font-size: 1.35rem; font-weight: 900; color: var(--fox); }
-    .q-text { font-size: 1.04rem; font-weight: 800; line-height: 1.38; color: var(--eel); }
+    .val-pill { font-size: 1.25rem; font-weight: 900; color: var(--fox); font-variant-numeric: tabular-nums; }
+    .q-text { font-size: 1.02rem; font-weight: 800; line-height: 1.4; color: var(--eel); overflow-wrap: break-word; }
 
     .secret-answer {
       background: #f0fde4; border: 2px solid var(--green);
       border-radius: 14px; padding: 12px 14px;
     }
     .secret-top {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 0.72rem; font-weight: 900; letter-spacing: 0.06em;
-      color: var(--green-dark); margin-bottom: 4px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      font-size: 0.7rem; font-weight: 900; letter-spacing: 0.05em;
+      color: var(--green-dark); margin-bottom: 6px;
     }
     .tv-vis-tag {
-      padding: 2px 8px; border-radius: 9999px; font-size: 0.68rem;
+      padding: 2px 8px; border-radius: 9999px; font-size: 0.66rem;
       background: var(--white); color: var(--slug); border: 1.5px solid var(--swan);
     }
     .tv-vis-tag.visible { background: var(--green); color: #fff; border-color: var(--green); }
-    .secret-text { font-size: 1.15rem; font-weight: 900; color: var(--eel); }
+    .secret-text { font-size: 1.12rem; font-weight: 900; color: var(--eel); overflow-wrap: break-word; }
 
     .timer-track { height: 10px; background: var(--swan); border-radius: 9999px; overflow: hidden; }
     .timer-fill { height: 100%; background: var(--green); transition: width 0.3s linear; }
     .timer-fill.danger { background: var(--cardinal); }
 
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
-    .btn-row > .btn { flex: 1; min-width: 90px; }
+    .btn-row > .btn { flex: 1 1 0; min-width: 0; white-space: nowrap; }
+    .btn-row-timer {
+      display: grid;
+      grid-template-columns: 1.3fr 0.85fr 0.65fr 1.2fr;
+      gap: 7px;
+    }
+    .btn-row-timer > .btn { padding: 8px 6px; font-size: 0.78rem; }
 
     .team-score-row {
-      display: flex; flex-direction: column; gap: 8px;
+      display: flex; flex-direction: column; gap: 10px;
       background: var(--snow); border: 2px solid var(--swan);
-      border-radius: 14px; padding: 10px 12px;
+      border-radius: 14px; padding: 12px;
     }
-    .team-score-top { display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
+    .team-score-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 800; }
 
-    /* Mini tablero 6 columnas */
+    /* Mini tablero 6 columnas con ajuste seguro en móvil */
+    .mini-board-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 4px;
+    }
     .mini-board {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 5px;
+      min-width: 316px;
     }
     .mini-cat {
-      font-size: 0.62rem; font-weight: 900; text-transform: uppercase;
+      font-size: 0.56rem; font-weight: 900; text-transform: uppercase;
       text-align: center; background: var(--snow); border: 1.5px solid var(--swan);
       border-radius: 8px; padding: 5px 2px;
       display: flex; align-items: center; justify-content: center;
-      line-height: 1.15; min-height: 36px; color: var(--eel);
+      line-height: 1.12; min-height: 38px; color: var(--eel);
+      overflow-wrap: break-word; word-break: break-word;
     }
     .mini-cat.ch { background: #fff9eb; border-color: #ffd56b; color: #b45309; }
     .mini-tile {
       border: 2px solid var(--swan); border-radius: 10px;
       background: var(--white); color: var(--basil);
-      font-family: "Nunito", sans-serif; font-weight: 900; font-size: 0.78rem;
-      padding: 10px 2px; box-shadow: 0 3px 0 var(--swan); cursor: pointer;
+      font-family: "Nunito", sans-serif; font-weight: 900; font-size: 0.76rem;
+      padding: 11px 2px; box-shadow: 0 3px 0 var(--swan); cursor: pointer;
+      font-variant-numeric: tabular-nums;
     }
     .mini-tile:active:not(:disabled) { transform: translateY(2px); }
     .mini-tile.ch { background: #fffcf2; border-color: #ffd56b; box-shadow: 0 3px 0 #f5b82e; color: #d97706; }
@@ -192,8 +218,9 @@
       display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
     }
     .sfx-pad {
-      padding: 16px 12px; border-radius: 16px;
-      font-size: 0.92rem; flex-direction: column; gap: 6px;
+      padding: 16px 10px; border-radius: 16px;
+      font-size: 0.88rem; flex-direction: column; gap: 6px;
+      text-align: center; white-space: normal; line-height: 1.2;
     }
 
     /* Bottom Nav */
@@ -201,7 +228,15 @@
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 90;
       background: var(--white); border-top: 2px solid var(--swan);
       display: grid; grid-template-columns: repeat(3, 1fr);
-      height: 64px;
+      height: calc(64px + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    @media (max-width: 380px) {
+      .mc-topbar { padding: calc(8px + env(safe-area-inset-top)) 12px 8px; }
+      .mc-body { padding: 12px; gap: 12px; }
+      .card { padding: 13px; }
+      .btn-row-timer { grid-template-columns: 1fr 1fr; }
     }
     .nav-btn {
       border: none; background: transparent;
@@ -259,7 +294,9 @@
             <span>Tablero en vivo</span>
             <span id="board-progress">0 / 30</span>
           </div>
-          <div id="mini-board" class="mini-board"></div>
+          <div class="mini-board-scroll">
+            <div id="mini-board" class="mini-board"></div>
+          </div>
           <div class="btn-row" style="margin-top:4px;">
             <button class="btn btn-sm" onclick="if(confirm('¿Rotar a preguntas nuevas en la TV?')) sendCmd('rotateBoard')">Rotar preguntas</button>
             <button class="btn btn-green btn-sm" onclick="sendCmd('openFinal')">Ronda Final</button>
@@ -430,11 +467,11 @@
               </div>
               <div class="secret-text">${escapeHtml(q.answer)}</div>
             </div>
-            <div class="btn-row">
+            <div class="btn-row-timer">
               <button class="btn btn-sm ${q.timer.running ? "btn-fox" : "btn-green"}" onclick="sendCmd('toggleTimer')">${q.timer.running ? "Pausar" : "Iniciar"}</button>
               <button class="btn btn-sm" onclick="sendCmd('addTime', { seconds: 10 })">+10s</button>
               <button class="btn btn-sm" onclick="sendCmd('resetTimer')">↺</button>
-              <button class="btn btn-sm ${q.timer.suspensePlaying ? "btn-blue" : ""}" onclick="sendCmd('toggleSuspense')">${q.timer.suspensePlaying ? "Parar música" : "Suspenso"}</button>
+              <button class="btn btn-sm ${q.timer.suspensePlaying ? "btn-blue" : ""}" onclick="sendCmd('toggleSuspense')">${q.timer.suspensePlaying ? "Parar" : "Suspenso"}</button>
             </div>
             <div class="btn-row">
               <button class="btn btn-fox btn-sm" onclick="sendCmd('swapQuestion')">Cambiar pregunta</button>
@@ -522,7 +559,7 @@
 
       // Mini Board
       const mb = document.getElementById("mini-board");
-      mb.style.gridTemplateColumns = `repeat(${s.categories.length}, 1fr)`;
+      mb.style.gridTemplateColumns = `repeat(${s.categories.length}, minmax(0, 1fr))`;
       mb.innerHTML = "";
       let total = 0, usedCount = 0;
 
