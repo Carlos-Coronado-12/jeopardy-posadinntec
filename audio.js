@@ -151,6 +151,32 @@ class SoundEngine {
     ];
     fanfare.forEach((n) => this.playTone(n.f, n.d, "triangle", 0.26, n.t));
   }
+
+  // Redoble de tambores (Soundboard MC)
+  playDrumroll() {
+    if (this.muted) return;
+    this.init();
+    for (let i = 0; i < 18; i++) {
+      const freq = 140 + (i % 3) * 28 + i * 3;
+      const vol = 0.08 + (i / 18) * 0.14;
+      this.playTone(freq, 0.055, "triangle", vol, i * 0.085);
+    }
+    this.playTone(523.25, 0.38, "triangle", 0.26, 18 * 0.085);
+  }
+
+  // Ding / tiempo extra (Soundboard MC)
+  playDing() {
+    this.playTone(1046.5, 0.16, "sine", 0.24, 0);
+    this.playTone(1318.5, 0.32, "sine", 0.22, 0.09);
+  }
+
+  // Fanfarria rápida / aplauso (Soundboard MC)
+  playApplause() {
+    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+    notes.forEach((f, i) => {
+      this.playTone(f, 0.18, "triangle", 0.22, i * 0.065);
+    });
+  }
 }
 
 const soundFX = new SoundEngine();
