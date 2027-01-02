@@ -1365,7 +1365,14 @@ function initMcHost() {
   const code = String(Math.floor(1000 + Math.random() * 9000));
   state.mc.roomCode = code;
   const peerId = `jeopardy-mc-${code}`;
-  const peer = new Peer(peerId);
+  const peer = new Peer(peerId, {
+    config: {
+      iceServers: [
+        { urls: "stun:stun.l.google.com:19302" },
+        { urls: "stun:stun1.l.google.com:19302" }
+      ]
+    }
+  });
   state.mc.peer = peer;
 
   renderMcConnectModal();
@@ -1374,7 +1381,32 @@ function initMcHost() {
     updateMcIndicators();
   });
 
+  // Mantener viva la señalización de PeerJS para que el celular pueda reconectar tras bloquearse
+  peer.on("disconnected", () => {
+    setTimeout(() => {
+      if (state.mc.peer === peer && !peer.destroyed && peer.disconnected) {
+        try {
+          peer.reconnect();
+        } catch {
+          // ignorar
+        }
+      }
+    }, 1500);
+  });
+
+  if (state.mc.signalingKeepAlive) clearInterval(state.mc.signalingKeepAlive);
+  state.mc.signalingKeepAlive = setInterval(() => {
+    if (state.mc.peer && !state.mc.peer.destroyed && state.mc.peer.disconnected) {
+      try {
+        state.mc.peer.reconnect();
+      } catch {
+        // ignorar
+      }
+    }
+  }, 15000);
+
   peer.on("connection", (conn) => {
+    state.mc.connections = state.mc.connections.filter((c) => c && c.open);
     state.mc.connections.push(conn);
     conn.on("open", () => {
       updateMcIndicators();
@@ -1383,7 +1415,25 @@ function initMcHost() {
         document.getElementById("mc-modal")?.classList.add("hidden");
       }, 900);
     });
-    conn.on("data", (data) => handleMcCommand(data));
+    conn.on("data", (data) => {
+      if (data && data.type === "PING") {
+        try {
+          conn.send({ type: "PONG", ts: data.ts });
+        } catch {
+          // ignorar
+        }
+        return;
+      }
+      if (data && data.type === "REQ_SYNC") {
+        try {
+          conn.send(buildMcSnapshot());
+        } catch {
+          // ignorar
+        }
+        return;
+      }
+      handleMcCommand(data);
+    });
     conn.on("close", () => {
       state.mc.connections = state.mc.connections.filter((c) => c !== conn);
       updateMcIndicators();
@@ -1391,6 +1441,14 @@ function initMcHost() {
   });
 
   peer.on("error", (err) => {
+    if (err?.type === "network" || err?.type === "server-error") {
+      setTimeout(() => {
+        if (state.mc.peer === peer && !peer.destroyed && peer.disconnected) {
+          try { peer.reconnect(); } catch {}
+        }
+      }, 2000);
+      return;
+    }
     if (statusEl) {
       statusEl.textContent = `Error de conexión: ${err.type || "reintenta"}`;
       statusEl.classList.add("error");

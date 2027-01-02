@@ -266,7 +266,7 @@
       <div class="mc-brand">
         <span id="live-dot" class="live-dot"></span>
         <span>Control MC</span>
-        <span id="room-pill" class="room-pill">----</span>
+        <button type="button" id="room-pill" class="room-pill" style="border:none; cursor:pointer;" title="Toca para reconectar" onclick="forceReconnect()">----</button>
       </div>
       <div class="top-quick">
         <button id="btn-top-pause" class="btn btn-sm" onclick="sendCmd('togglePause')">Pausa</button>
@@ -356,16 +356,78 @@
     let lastState = null;
     let currentRoomCode = null;
     let reconnectTimer = null;
+    let heartbeatTimer = null;
+    let pongTimeout = null;
+    let isConnecting = false;
+    let wakeLock = null;
 
-    function scheduleReconnect() {
+    const PEER_CONFIG = {
+      config: {
+        iceServers: [
+          { urls: "stun:stun.l.google.com:19302" },
+          { urls: "stun:stun1.l.google.com:19302" }
+        ]
+      }
+    };
+
+    async function requestWakeLock() {
+      if (!("wakeLock" in navigator) || document.visibilityState !== "visible") return;
+      try {
+        wakeLock = await navigator.wakeLock.request("screen");
+        wakeLock.addEventListener("release", () => { wakeLock = null; });
+      } catch {
+        // Algunos navegadores bloquean Wake Lock en ahorro de batería
+      }
+    }
+
+    function stopHeartbeat() {
+      if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+      if (pongTimeout) { clearTimeout(pongTimeout); pongTimeout = null; }
+    }
+
+    function sendPing(timeoutMs = 2500) {
+      if (!conn || !conn.open) {
+        scheduleReconnect(400);
+        return;
+      }
+      if (pongTimeout) clearTimeout(pongTimeout);
+      try {
+        conn.send({ type: "PING", ts: Date.now() });
+      } catch {
+        scheduleReconnect(400);
+        return;
+      }
+      pongTimeout = setTimeout(() => {
+        // Conexión zombi tras bloqueo de pantalla: forzar reconexión limpia
+        document.getElementById("live-dot").classList.add("off");
+        scheduleReconnect(300);
+      }, timeoutMs);
+    }
+
+    function startHeartbeat() {
+      stopHeartbeat();
+      heartbeatTimer = setInterval(() => {
+        if (document.visibilityState === "visible") {
+          sendPing(2500);
+        }
+      }, 4500);
+    }
+
+    function scheduleReconnect(delayMs = 1500) {
       if (!currentRoomCode || reconnectTimer) return;
+      document.getElementById("live-dot").classList.add("off");
       document.getElementById("room-pill").textContent = "Reconectando...";
       reconnectTimer = setTimeout(() => {
         reconnectTimer = null;
-        if (!conn || !conn.open) {
-          connectToRoom(currentRoomCode, true);
-        }
-      }, 2500);
+        connectToRoom(currentRoomCode, true);
+      }, delayMs);
+    }
+
+    function forceReconnect() {
+      if (!currentRoomCode) return;
+      if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+      isConnecting = false;
+      connectToRoom(currentRoomCode, true);
     }
 
     function escapeHtml(str) {
@@ -396,36 +458,66 @@
         setConnectStatus("Sin internet (no cargó PeerJS).", true);
         return;
       }
+      if (isConnecting) return;
+      isConnecting = true;
 
       currentRoomCode = clean;
+      try { sessionStorage.setItem("jeopardy_mc_room", clean); } catch {}
       if (!isReconnect) setConnectStatus(`Conectando a sala ${clean}...`);
-      if (peer) {
-        try { peer.destroy(); } catch {}
-      }
+      else document.getElementById("room-pill").textContent = "Reconectando...";
 
-      peer = new Peer();
+      stopHeartbeat();
+      if (conn) { try { conn.close(); } catch {} conn = null; }
+      if (peer) { try { peer.destroy(); } catch {} peer = null; }
+
+      peer = new Peer(PEER_CONFIG);
+
+      const connectGuard = setTimeout(() => {
+        if (isConnecting) {
+          isConnecting = false;
+          if (isReconnect) scheduleReconnect(1800);
+          else setConnectStatus("Tiempo agotado. Toca 'Conectar a la TV' de nuevo.", true);
+        }
+      }, 7000);
+
       peer.on("open", () => {
         conn = peer.connect(`jeopardy-mc-${clean}`, { reliable: true });
         conn.on("open", () => {
+          clearTimeout(connectGuard);
+          isConnecting = false;
           if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
           document.getElementById("room-pill").textContent = `Sala ${clean}`;
           document.getElementById("live-dot").classList.remove("off");
           document.getElementById("connect-screen").classList.add("hidden");
           document.getElementById("mc-app").classList.remove("hidden");
+          requestWakeLock();
+          startHeartbeat();
+          try { conn.send({ type: "REQ_SYNC" }); } catch {}
         });
         conn.on("data", (data) => {
+          if (data && data.type === "PONG") {
+            if (pongTimeout) { clearTimeout(pongTimeout); pongTimeout = null; }
+            document.getElementById("live-dot").classList.remove("off");
+            document.getElementById("room-pill").textContent = `Sala ${clean}`;
+            return;
+          }
           if (data && data.type === "SYNC") {
             lastState = data;
             renderRemote(data);
           }
         });
         conn.on("close", () => {
-          document.getElementById("live-dot").classList.add("off");
-          scheduleReconnect();
+          clearTimeout(connectGuard);
+          isConnecting = false;
+          stopHeartbeat();
+          scheduleReconnect(1200);
         });
         conn.on("error", () => {
+          clearTimeout(connectGuard);
+          isConnecting = false;
+          stopHeartbeat();
           if (isReconnect) {
-            scheduleReconnect();
+            scheduleReconnect(1800);
           } else {
             setConnectStatus("No se pudo conectar. Verifica el código en la TV.", true);
           }
@@ -433,24 +525,39 @@
       });
 
       peer.on("disconnected", () => {
-        document.getElementById("live-dot").classList.add("off");
-        scheduleReconnect();
+        isConnecting = false;
+        stopHeartbeat();
+        scheduleReconnect(1500);
       });
 
       peer.on("error", (err) => {
+        clearTimeout(connectGuard);
+        isConnecting = false;
+        stopHeartbeat();
         if (isReconnect) {
-          scheduleReconnect();
+          scheduleReconnect(2000);
         } else {
           setConnectStatus(`Error de conexión (${err.type || "reintenta"}).`, true);
         }
       });
     }
 
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && currentRoomCode && (!conn || !conn.open)) {
-        connectToRoom(currentRoomCode, true);
+    function onWakeCheck() {
+      if (!currentRoomCode) return;
+      requestWakeLock();
+      if (!conn || !conn.open) {
+        forceReconnect();
+      } else {
+        sendPing(1400);
       }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") onWakeCheck();
     });
+    window.addEventListener("focus", onWakeCheck);
+    window.addEventListener("pageshow", onWakeCheck);
+    window.addEventListener("online", onWakeCheck);
 
     function sendCmd(action, extra = {}) {
       if (!conn || !conn.open) return;
@@ -650,9 +757,11 @@
       if (e.key === "Enter") connectToRoom(e.target.value);
     });
 
-    // Auto-conectar si viene ?room=XXXX desde el QR
+    // Auto-conectar si viene ?room=XXXX desde el QR o si quedó guardado en la sesión
     const params = new URLSearchParams(window.location.search);
-    const roomParam = params.get("room");
+    const roomParam = params.get("room") || (() => {
+      try { return sessionStorage.getItem("jeopardy_mc_room"); } catch { return null; }
+    })();
     if (roomParam) {
       document.getElementById("input-room").value = roomParam;
       connectToRoom(roomParam);
